@@ -87,9 +87,10 @@ jobs:
 
           # Back up before migrating; keep the newest 10 dumps.
           # DATABASE_URL uses the ecto:// scheme, which pg_dump rejects.
+          # pg_dump (pg_wrapper) runs the newest installed client, which can dump any older server.
           umask 077
           mkdir -p ~/backups/niceties
-          /usr/lib/postgresql/17/bin/pg_dump --format=custom \
+          pg_dump --format=custom \
             --file ~/backups/niceties/$(date -u +%Y%m%dT%H%M%SZ).dump \
             "postgresql://${DATABASE_URL#*://}"
           ls -1t ~/backups/niceties/*.dump | tail -n +11 | xargs -r rm --
